@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consistency Tracker</title>
+<style>
+  body { font-family: Arial; margin: 20px; background: #f2f2f2; }
+  .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);}
+  button { padding: 10px 20px; border: none; background: #4CAF50; color: white; border-radius: 8px; font-size: 16px; margin-top: 10px;}
+</style>
+</head>
+<body>
+
+<h2>📊 My Consistency Tracker</h2>
+
+<div class="card">
+  <h3>Wake-up Tracking</h3>
+  <input id="wakeup" type="time">
+  <button onclick="saveWakeup()">Save Wake-up Time</button>
+</div>
+
+<div class="card">
+  <h3>Study Hours Tracking</h3>
+  <input id="study" type="number" placeholder="Hours studied">
+  <button onclick="saveStudy()">Save Study Hours</button>
+</div>
+
+<div class="card">
+  <h3>Mood Tracking</h3>
+  <select id="mood">
+    <option value="">Select Mood</option>
+    <option value="1">😔 1</option>
+    <option value="2">😐 2</option>
+    <option value="3">😊 3</option>
+    <option value="4">😃 4</option>
+    <option value="5">🤩 5</option>
+  </select>
+  <button onclick="saveMood()">Save Mood</button>
+</div>
+
+<div class="card">
+  <h3>Motivational Quote</h3>
+  <p id="quote"></p>
+</div>
+
+<div class="card">
+  <h3>Your Progress Graph</h3>
+  <canvas id="progressChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let logs = JSON.parse(localStorage.getItem('logs') || '[]');
+
+const quotes = [
+  "Keep going, Kalu! 💪",
+  "Small steps every day lead to big results!",
+  "You are stronger than you think!",
+  "Consistency is key 🔑",
+  "Believe in yourself, always!"
+];
+document.getElementById('quote').innerText = quotes[Math.floor(Math.random()*quotes.length)];
+
+function saveWakeup() {
+  const t = document.getElementById('wakeup').value;
+  if(!t) return alert('Select wake-up time');
+  logs.push({ date: new Date().toLocaleDateString(), wakeup: t });
+  localStorage.setItem('logs', JSON.stringify(logs));
+  render();
+}
+
+function saveStudy() {
+  const h = document.getElementById('study').value;
+  if(!h) return alert('Enter study hours');
+  logs.push({ date: new Date().toLocaleDateString(), study: h });
+  localStorage.setItem('logs', JSON.stringify(logs));
+  render();
+}
+
+function saveMood() {
+  const m = document.getElementById('mood').value;
+  if(!m) return alert('Select your mood');
+  logs.push({ date: new Date().toLocaleDateString(), mood: m });
+  localStorage.setItem('logs', JSON.stringify(logs));
+  render();
+}
+
+function render() {
+  const ctx = document.getElementById('progressChart').getContext('2d');
+  const dates = logs.map(l => l.date);
+  const study = logs.map(l => l.study || 0);
+  
+  if(window.myChart) window.myChart.destroy(); // refresh chart
+  window.myChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'Study Hours', data: study, borderColor: '#4CAF50', fill: false }
+      ]
+    },
+    options: { responsive: true }
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
+
+
